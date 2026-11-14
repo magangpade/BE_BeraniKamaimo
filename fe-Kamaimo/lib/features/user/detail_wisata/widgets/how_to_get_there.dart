@@ -75,28 +75,46 @@ class _HowToGetThereState extends State<HowToGetThere> {
         const SizedBox(height: 16),
 
         // Asal rute berasal dari data desa, termasuk wilayah baru dari admin.
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: AppColors.detailBorder,
-            borderRadius: BorderRadius.circular(9999),
-          ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final origin
-                    in widget.jarakList.map((j) => j.titikKota).toSet())
-                  _SegmentButton(
-                    label: '${isEn ? 'From' : 'Dari'} ${_namaTik(origin)}',
-                    selected:
-                        (_selected ?? widget.jarakList.first.titikKota) ==
-                        origin,
-                    onTap: () => setState(() => _selected = origin),
-                  ),
-              ],
-            ),
-          ),
+        Builder(
+          builder: (context) {
+            final origins = widget.jarakList.map((j) => j.titikKota).toSet().toList();
+            final selectedOrigin = _selected ?? (origins.isNotEmpty ? origins.first : '');
+
+            Widget buildSegment(String origin) {
+              return _SegmentButton(
+                label: '${isEn ? 'From' : 'Dari'} ${_namaTik(origin)}',
+                selected: selectedOrigin == origin,
+                onTap: () => setState(() => _selected = origin),
+              );
+            }
+
+            return Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.detailBorder,
+                borderRadius: BorderRadius.circular(9999),
+              ),
+              child: origins.length <= 3
+                  ? Row(
+                      children: [
+                        for (final origin in origins)
+                          Expanded(
+                            child: buildSegment(origin),
+                          ),
+                      ],
+                    )
+                  : SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (final origin in origins)
+                            buildSegment(origin),
+                        ],
+                      ),
+                    ),
+            );
+          },
         ),
         const SizedBox(height: 8),
 
@@ -158,8 +176,8 @@ class _SegmentButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(right: 4),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         decoration: BoxDecoration(
           color: selected ? AppColors.pine800 : Colors.transparent,
           borderRadius: BorderRadius.circular(9999),
@@ -176,7 +194,8 @@ class _SegmentButton extends StatelessWidget {
         child: Center(
           child: Text(
             label,
-            maxLines: 2,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12,
