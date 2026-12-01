@@ -444,8 +444,14 @@ class _EksplorScreenState extends State<EksplorScreen> {
       ]);
     }
 
+    final screenH = MediaQuery.sizeOf(context).height;
+    final cardHeight = (screenH * 0.72).clamp(
+      isHotel ? 480.0 : 440.0,
+      isHotel ? 620.0 : 580.0,
+    );
+
     return SizedBox(
-      height: isHotel ? 538 : 495,
+      height: cardHeight,
       child: PageView.builder(
         controller: _page,
         padEnds: false,
@@ -455,8 +461,8 @@ class _EksplorScreenState extends State<EksplorScreen> {
             left: 16,
             right: i == cards.length - 1 ? 16 : 0,
           ),
-          child: Align(
-            alignment: Alignment.topCenter,
+          child: SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
             child: cards[i],
           ),
         ),

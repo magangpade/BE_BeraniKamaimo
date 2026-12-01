@@ -278,7 +278,7 @@ class _SemuaDestinasiScreenState extends State<SemuaDestinasiScreen> {
                             crossAxisCount: 2,
                             mainAxisSpacing: 16,
                             crossAxisSpacing: 16,
-                            childAspectRatio: 0.72,
+                            childAspectRatio: 0.65,
                           ),
                           itemCount: items.length,
                           itemBuilder: (ctx, i) {
@@ -329,9 +329,9 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
   });
 
   @override
-  double get minExtent => 140;
+  double get minExtent => 146;
   @override
-  double get maxExtent => 140;
+  double get maxExtent => 146;
 
   @override
   Widget build(
@@ -341,7 +341,7 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
   ) {
     final isBlurred = shrinkOffset > 4;
     return Container(
-      height: 140,
+      height: 146,
       decoration: BoxDecoration(
         color: isBlurred ? Colors.white.withValues(alpha: 0.9) : AppColors.surface,
         border: Border(
@@ -420,7 +420,7 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
 
               // Filter Pills
               SizedBox(
-                height: 36,
+                height: 40,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: filters.length,
@@ -434,7 +434,7 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 8,
+                          vertical: 6,
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
@@ -581,7 +581,7 @@ class _DestinationGridCard extends StatelessWidget {
             // Details
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -591,11 +591,14 @@ class _DestinationGridCard extends StatelessWidget {
                       children: [
                         Text(
                           item['kabupaten'] as String,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             color: AppColors.emerald600,
-                            letterSpacing: 0.5,
+                            letterSpacing: 0.4,
+                            height: 1.25,
                             fontFamily: 'PlusJakartaSans',
                           ),
                         ),
@@ -618,34 +621,41 @@ class _DestinationGridCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.star_rounded, size: 14, color: AppColors.warning),
-                            const SizedBox(width: 3),
-                            Text(
-                              item['rating'] as String,
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.pine900,
-                                fontFamily: 'PlusJakartaSans',
+                        Expanded(
+                          child: Row(
+                            children: [
+                              const Icon(Icons.star_rounded, size: 14, color: AppColors.warning),
+                              const SizedBox(width: 2),
+                              Text(
+                                item['rating'] as String,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.pine900,
+                                  fontFamily: 'PlusJakartaSans',
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              isEn
-                                  ? (item['ulasan'] as String).replaceAll('ulasan', 'reviews')
-                                  : item['ulasan'] as String,
-                              style: const TextStyle(
-                                fontSize: 9.5,
-                                color: AppColors.textTertiary,
-                                fontFamily: 'PlusJakartaSans',
+                              const SizedBox(width: 3),
+                              Flexible(
+                                child: Text(
+                                  isEn
+                                      ? (item['ulasan'] as String).replaceAll('ulasan', 'reviews')
+                                      : item['ulasan'] as String,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 9.5,
+                                    color: AppColors.textTertiary,
+                                    fontFamily: 'PlusJakartaSans',
+                                  ),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 4),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                           decoration: BoxDecoration(
                             color: AppColors.pine700,
                             borderRadius: BorderRadius.circular(9999),
@@ -662,7 +672,7 @@ class _DestinationGridCard extends StatelessWidget {
                                   fontFamily: 'PlusJakartaSans',
                                 ),
                               ),
-                              const SizedBox(width: 3),
+                              const SizedBox(width: 2),
                               const Icon(
                                 Icons.arrow_forward_rounded,
                                 size: 11,
