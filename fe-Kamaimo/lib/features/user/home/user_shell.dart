@@ -2419,7 +2419,7 @@ class _EventCard extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Container(
         width: double.infinity,
-        height: 101,
+        constraints: const BoxConstraints(minHeight: 101),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
@@ -2674,21 +2674,21 @@ class KamaimoFooter extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _SocialCircle(
-                icon: Icons.camera_alt_rounded,
-                tooltip: 'Instagram @disparsulteng',
-                url: 'https://www.instagram.com/disparsulteng/',
+                customIcon: _InstagramGlyph(color: AppColors.pine700, size: 15),
+                tooltip: 'Instagram @dinaspariwisatasulteng',
+                url: 'https://www.instagram.com/dinaspariwisatasulteng/',
               ),
               SizedBox(width: 12),
               _SocialCircle(
                 icon: Icons.play_circle_rounded,
                 tooltip: 'YouTube Dinas Pariwisata Sulteng',
-                url: 'https://www.youtube.com/@disparsulteng',
+                url: 'https://www.youtube.com/@DinasPariwisataSulteng',
               ),
               SizedBox(width: 12),
               _SocialCircle(
                 icon: Icons.public_rounded,
                 tooltip: 'Portal Pariwisata Sulteng',
-                url: 'https://dispar.sultengprov.go.id/',
+                url: 'https://pariwisata.sultengprov.go.id/',
               ),
             ],
           ),
@@ -2711,13 +2711,15 @@ class KamaimoFooter extends StatelessWidget {
 }
 
 class _SocialCircle extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final Widget? customIcon;
   final String? url;
   final String? tooltip;
   final VoidCallback? onTap;
 
   const _SocialCircle({
-    required this.icon,
+    this.icon,
+    this.customIcon,
     this.url,
     this.tooltip,
     this.onTap,
@@ -2729,14 +2731,17 @@ class _SocialCircle extends StatelessWidget {
       return;
     }
     if (url != null && url!.isNotEmpty) {
+      final uri = Uri.parse(url!);
       try {
-        final uri = Uri.parse(url!);
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
-        } else {
+        final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+        if (!launched) {
           await launchUrl(uri);
         }
-      } catch (_) {}
+      } catch (_) {
+        try {
+          await launchUrl(uri);
+        } catch (_) {}
+      }
     }
   }
 
@@ -2753,7 +2758,9 @@ class _SocialCircle extends StatelessWidget {
           border: Border.all(color: AppColors.border),
           boxShadow: AppColors.shadowSoft,
         ),
-        child: Icon(icon, color: AppColors.pine700, size: 16),
+        child: Center(
+          child: customIcon ?? Icon(icon, color: AppColors.pine700, size: 16),
+        ),
       ),
     );
 
@@ -2762,4 +2769,66 @@ class _SocialCircle extends StatelessWidget {
     }
     return child;
   }
+}
+
+class _InstagramGlyph extends StatelessWidget {
+  final Color color;
+  final double size;
+
+  const _InstagramGlyph({required this.color, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size.square(size),
+      painter: _InstagramGlyphPainter(color),
+    );
+  }
+}
+
+class _InstagramGlyphPainter extends CustomPainter {
+  final Color color;
+
+  const _InstagramGlyphPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.115
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final inset = stroke.strokeWidth / 2;
+    final rect = Rect.fromLTWH(
+      inset,
+      inset,
+      size.width - stroke.strokeWidth,
+      size.height - stroke.strokeWidth,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(size.width * 0.28)),
+      stroke,
+    );
+
+    canvas.drawCircle(
+      Offset(size.width / 2, size.height / 2),
+      size.width * 0.22,
+      stroke,
+    );
+
+    final dot = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(
+      Offset(size.width * 0.74, size.height * 0.26),
+      size.width * 0.068,
+      dot,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _InstagramGlyphPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
