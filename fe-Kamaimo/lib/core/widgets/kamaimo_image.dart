@@ -14,6 +14,7 @@ class KamaimoImage extends StatelessWidget {
   final double? width;
   final double? height;
   final String fallbackAsset;
+  final Widget? errorWidget;
 
   const KamaimoImage({
     super.key,
@@ -22,13 +23,31 @@ class KamaimoImage extends StatelessWidget {
     this.width,
     this.height,
     this.fallbackAsset = 'assets/images/destinasi/card_togean.png',
+    this.errorWidget,
   });
+
+  Widget _fallback() =>
+      errorWidget ??
+      Image.asset(fallbackAsset, fit: fit, width: width, height: height);
+
+  String _cleanPath(String input) {
+    var raw = input.trim();
+    if (raw.startsWith('[')) {
+      final match = RegExp(r'"([^"]+)"').firstMatch(raw);
+      if (match != null && match.group(1) != null) {
+        raw = match.group(1)!.trim();
+      }
+    } else if (raw.contains(',') && !raw.startsWith('data:')) {
+      raw = raw.split(',').first.trim();
+    }
+    return raw;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final raw = (path ?? '').trim();
+    final raw = _cleanPath(path ?? '');
     if (raw.isEmpty) {
-      return Image.asset(fallbackAsset, fit: fit, width: width, height: height);
+      return _fallback();
     }
 
     if (raw.startsWith('assets/')) {
@@ -37,12 +56,7 @@ class KamaimoImage extends StatelessWidget {
         fit: fit,
         width: width,
         height: height,
-        errorBuilder: (_, __, _) => Image.asset(
-          fallbackAsset,
-          fit: fit,
-          width: width,
-          height: height,
-        ),
+        errorBuilder: (_, _, _) => _fallback(),
       );
     }
 
@@ -52,12 +66,18 @@ class KamaimoImage extends StatelessWidget {
         fit: fit,
         width: width,
         height: height,
-        errorBuilder: (_, __, _) => Image.asset(
-          fallbackAsset,
-          fit: fit,
-          width: width,
-          height: height,
-        ),
+        errorBuilder: (_, _, _) => _fallback(),
+      );
+    }
+
+    if (raw.startsWith('/uploads_renamed/') || raw.startsWith('uploads_renamed/')) {
+      final rel = raw.startsWith('/') ? raw : '/$raw';
+      return Image.network(
+        '${Env.serverBaseUrl}$rel',
+        fit: fit,
+        width: width,
+        height: height,
+        errorBuilder: (_, _, _) => _fallback(),
       );
     }
 
@@ -66,6 +86,8 @@ class KamaimoImage extends StatelessWidget {
       cleanFilename = cleanFilename.substring(9);
     } else if (cleanFilename.startsWith('uploads/')) {
       cleanFilename = cleanFilename.substring(8);
+    } else if (cleanFilename.startsWith('/')) {
+      cleanFilename = cleanFilename.substring(1);
     }
 
     final localAssetPath = 'assets/images/uploads/$cleanFilename';
@@ -75,19 +97,14 @@ class KamaimoImage extends StatelessWidget {
       fit: fit,
       width: width,
       height: height,
-      errorBuilder: (_, __, _) {
+      errorBuilder: (_, _, _) {
         final netUrl = '${Env.serverBaseUrl}/uploads/$cleanFilename';
         return Image.network(
           netUrl,
           fit: fit,
           width: width,
           height: height,
-          errorBuilder: (_, __, _) => Image.asset(
-            fallbackAsset,
-            fit: fit,
-            width: width,
-            height: height,
-          ),
+          errorBuilder: (_, _, _) => _fallback(),
         );
       },
     );

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:berani_kamaimo/core/config/env.dart';
 import 'package:berani_kamaimo/core/network/api_client.dart';
 import 'package:berani_kamaimo/core/network/api_exception.dart';
 import 'package:berani_kamaimo/core/theme/app_colors.dart';
+import 'package:berani_kamaimo/core/widgets/kamaimo_image.dart';
 
 import '../data/admin_content.dart';
 import 'admin_entity_form_dialog.dart';
@@ -92,40 +92,99 @@ class _CrudScreenState extends State<CrudScreen> {
     }).toList();
   }
 
-  Widget _contentImage(String source, {required double height}) {
-    final image = source.startsWith('http://') || source.startsWith('https://')
-        ? Image.network(
-            source,
-            height: height,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => _imageFallback(height),
-          )
-        : source.startsWith('/')
-        ? Image.network(
-            '${Env.serverBaseUrl}$source',
-            height: height,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => _imageFallback(height),
-          )
-        : Image.asset(
-            source,
-            height: height,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => _imageFallback(height),
-          );
-    return image;
+  Widget _contentImage(
+    String source, {
+    required double height,
+    BoxFit fit = BoxFit.cover,
+  }) {
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: KamaimoImage(
+        path: source,
+        height: height,
+        width: double.infinity,
+        fit: fit,
+        errorWidget: _imageFallback(height),
+      ),
+    );
   }
 
   Widget _imageFallback(double height) => Container(
     height: height,
+    width: double.infinity,
     color: AppColors.surfaceElevated,
-    child: const Center(
-      child: Icon(Icons.image_outlined, color: AppColors.textTertiary),
+    child: const Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.image_outlined, color: AppColors.textTertiary, size: 28),
+        SizedBox(height: 4),
+        Text(
+          'Gambar belum tersedia',
+          style: TextStyle(fontSize: 11, color: AppColors.textTertiary),
+        ),
+      ],
     ),
   );
+
+  void _showFullImage(String source, String title) {
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.black87,
+        insetPadding: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'PlusJakartaSans',
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    icon: const Icon(Icons.close, color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.72,
+                maxWidth: MediaQuery.sizeOf(context).width * 0.9,
+              ),
+              child: InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 4.0,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: KamaimoImage(
+                    path: source,
+                    fit: BoxFit.contain,
+                    errorWidget: _imageFallback(220),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _showForm([Map<String, dynamic>? item]) async {
     final type = widget.entityType;
@@ -360,14 +419,91 @@ class _CrudScreenState extends State<CrudScreen> {
     );
   }
 
+  Widget _detailInfoRow(String label, dynamic value) {
+    final text = value?.toString().trim() ?? '';
+    if (text.isEmpty || text == 'null') return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSecondary,
+              fontFamily: 'PlusJakartaSans',
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 12.5,
+              height: 1.45,
+              color: AppColors.textPrimary,
+              fontFamily: 'PlusJakartaSans',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildFullDetailRows(Map<String, dynamic> raw) {
+    const labelMap = <(String, String)>[
+      ('namaDesa_en', 'Nama Wisata (Inggris)'),
+      ('lokasi_en', 'Lokasi (Inggris)'),
+      ('jenisDesa', 'Jenis Desa'),
+      ('kategori', 'Kategori'),
+      ('wilayah', 'Wilayah'),
+      ('deskripsi_en', 'Deskripsi (Inggris)'),
+      ('description_en', 'Deskripsi Event (Inggris)'),
+      ('startdate', 'Tanggal Mulai'),
+      ('enddate', 'Tanggal Selesai'),
+      ('durasi', 'Durasi'),
+      ('tipe', 'Tipe Paket'),
+      ('fasilitas', 'Fasilitas'),
+      ('kontak', 'Kontak / WhatsApp'),
+      ('telepon', 'Telepon'),
+      ('jumlah_kamar', 'Jumlah Kamar'),
+      ('jumlah_tempatTidur', 'Jumlah Tempat Tidur'),
+      ('harga_minimum', 'Harga Minimum'),
+      ('harga_maximum', 'Harga Maksimum'),
+      ('website', 'Website'),
+      ('link_gmaps', 'Tautan Google Maps'),
+      ('maps_url', 'Tautan Google Maps'),
+      ('latitude', 'Latitude'),
+      ('longitude', 'Longitude'),
+      ('rating', 'Rating'),
+      ('total_ulasan', 'Total Ulasan'),
+      ('rating_count', 'Jumlah Rating'),
+      ('link_video', 'Link Video'),
+      ('jalur_laut', 'Jalur Laut'),
+      ('jalur_darat', 'Jalur Darat'),
+      ('jalur_udara', 'Jalur Udara'),
+      ('username', 'Username'),
+      ('role', 'Role'),
+      ('jenis_kelamin', 'Jenis Kelamin'),
+    ];
+    return [
+      for (final entry in labelMap)
+        if (raw.containsKey(entry.$1))
+          _detailInfoRow(entry.$2, raw[entry.$1]),
+    ];
+  }
+
   void _showDetail(Map<String, dynamic> item) {
+    final raw = item['raw'] as Map<String, dynamic>? ?? {};
+    final fullRows = _buildFullDetailRows(raw);
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        contentPadding: const EdgeInsets.all(24),
+        contentPadding: const EdgeInsets.all(20),
         title: Text(
           item['name'] as String? ?? 'Detail',
           style: const TextStyle(
@@ -377,120 +513,211 @@ class _CrudScreenState extends State<CrudScreen> {
             fontFamily: 'PlusJakartaSans',
           ),
         ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (item['image'] != null)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: _contentImage(item['image'] as String, height: 180),
-                ),
-              if (item['image'] != null) const SizedBox(height: 14),
-              if (item['badge'] != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.emerald100,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    item['badge'] as String,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.emerald600,
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 8),
-              if (item['loc'] != null)
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on,
-                      size: 16,
-                      color: AppColors.pine500,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        item['loc'] as String,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+        content: SizedBox(
+          width: MediaQuery.sizeOf(context).width < 580 ? double.maxFinite : 520,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.72,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (item['image'] != null) ...[
+                    GestureDetector(
+                      onTap: () => _showFullImage(
+                        item['image'] as String,
+                        item['name'] as String? ?? 'Pratinjau Foto',
+                      ),
+                      child: Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceElevated,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: _contentImage(
+                                item['image'] as String,
+                                height: 240,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                            Positioned(
+                              right: 8,
+                              bottom: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.65),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.zoom_in_rounded,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'Lihat Full',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
+                    const SizedBox(height: 14),
                   ],
-                ),
-              if (item['price'] != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  item['price'] as String,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.pine700,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 10),
-              Text(
-                item['desc'] as String? ?? '',
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.5,
-                  color: AppColors.textBody,
-                ),
+                  if (item['badge'] != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.emerald100,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        item['badge'] as String,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.emerald600,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  if (item['loc'] != null)
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on,
+                          size: 16,
+                          color: AppColors.pine500,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            item['loc'] as String,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  if (item['price'] != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      item['price'] as String,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.pine700,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                  if ((item['desc'] as String? ?? '').isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      item['desc'] as String,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.5,
+                        color: AppColors.textBody,
+                      ),
+                    ),
+                  ],
+                  if (item['dariPalu'] != null) ...[
+                    const Divider(height: 20),
+                    const Text(
+                      'Dari Palu:',
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item['dariPalu'] as String,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Dari Luwuk:',
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item['dariLuwuk'] as String,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                  if (item['extra'] != null) ...[
+                    const Divider(height: 20),
+                    Text(
+                      'Fasilitas / Info: ${item['extra']}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.pine700,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                  if (fullRows.isNotEmpty) ...[
+                    const Divider(height: 24),
+                    const Text(
+                      'Informasi Lengkap',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.pine900,
+                        fontFamily: 'PlusJakartaSans',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ...fullRows,
+                  ],
+                ],
               ),
-              if (item['dariPalu'] != null) ...[
-                const Divider(height: 20),
-                const Text(
-                  'Dari Palu:',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  item['dariPalu'] as String,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Dari Luwuk:',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  item['dariLuwuk'] as String,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-              if (item['extra'] != null) ...[
-                const Divider(height: 20),
-                Text(
-                  'Fasilitas / Info: ${item['extra']}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.pine700,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
         actions: [
+          if (widget.entityType != 'adminUser')
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _showForm(item);
+              },
+              child: const Text(
+                'Edit',
+                style: TextStyle(fontFamily: 'PlusJakartaSans'),
+              ),
+            ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text(
@@ -697,11 +924,54 @@ class _CrudScreenState extends State<CrudScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (hasImage)
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(18),
+            GestureDetector(
+              onTap: () => _showFullImage(
+                item['image'] as String,
+                item['name'] as String? ?? 'Pratinjau Foto',
               ),
-              child: _contentImage(item['image'] as String, height: 140),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(18),
+                ),
+                child: Stack(
+                  children: [
+                    _contentImage(item['image'] as String, height: 180),
+                    Positioned(
+                      right: 10,
+                      bottom: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.fullscreen_rounded,
+                              size: 14,
+                              color: Colors.white,
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'Lihat Full',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           Padding(
             padding: const EdgeInsets.all(16),
@@ -734,13 +1004,17 @@ class _CrudScreenState extends State<CrudScreen> {
                       const SizedBox(width: 8),
                     ],
                     if (item['tag'] != null)
-                      Text(
-                        item['tag'] as String,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.pine500,
-                          fontFamily: 'PlusJakartaSans',
+                      Flexible(
+                        child: Text(
+                          item['tag'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.pine500,
+                            fontFamily: 'PlusJakartaSans',
+                          ),
                         ),
                       ),
                   ],

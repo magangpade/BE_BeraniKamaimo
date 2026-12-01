@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/kamaimo_image.dart';
 import '../data/admin_form_fields.dart';
 import '../data/admin_content.dart';
 import '../data/sulteng_regions.dart';
@@ -432,6 +433,7 @@ class _AdminEntityFormDialogState extends State<AdminEntityFormDialog> {
             : null,
       ),
       validator: (value) => _validate(field, value),
+      onChanged: field.key == _imageKey ? (_) => setState(() {}) : null,
     );
   }
 
@@ -509,6 +511,31 @@ class _AdminEntityFormDialogState extends State<AdminEntityFormDialog> {
                   ),
                   onChanged: (value) => _programs[i]['description_en'] = value,
                 ),
+                if (_programs[i]['bytes'] != null) ...[
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.memory(
+                      _programs[i]['bytes'] as Uint8List,
+                      height: 110,
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ] else if ('${_programs[i]['image'] ?? ''}'.trim().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: KamaimoImage(
+                      path: '${_programs[i]['image']}',
+                      height: 110,
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                      errorWidget: const SizedBox.shrink(),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 6),
                 OutlinedButton.icon(
                   onPressed: () => _pickProgramImage(i),
                   icon: const Icon(Icons.upload_file),
@@ -670,8 +697,66 @@ class _AdminEntityFormDialogState extends State<AdminEntityFormDialog> {
           'Gambar utama',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        if (_photoBytes != null)
-          Image.memory(_photoBytes!, height: 150, fit: BoxFit.cover),
+        const SizedBox(height: 8),
+        Builder(
+          builder: (context) {
+            final currentSource = _controllers[_imageKey!]?.text.trim() ?? '';
+            return Container(
+              width: double.infinity,
+              height: 170,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceElevated,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: _photoBytes != null
+                    ? Image.memory(
+                        _photoBytes!,
+                        height: 170,
+                        width: double.infinity,
+                        fit: BoxFit.contain,
+                      )
+                    : currentSource.isNotEmpty
+                    ? KamaimoImage(
+                        path: currentSource,
+                        height: 170,
+                        width: double.infinity,
+                        fit: BoxFit.contain,
+                        errorWidget: const Center(
+                          child: Icon(
+                            Icons.broken_image_outlined,
+                            size: 36,
+                            color: AppColors.textTertiary,
+                          ),
+                        ),
+                      )
+                    : const Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.image_outlined,
+                              size: 38,
+                              color: AppColors.textTertiary,
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Pratinjau gambar akan tampil di sini',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textTertiary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
           key: const Key('admin-pick-photo'),
           onPressed: _saving ? null : _pickPhoto,

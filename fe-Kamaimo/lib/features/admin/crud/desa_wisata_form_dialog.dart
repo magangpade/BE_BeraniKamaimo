@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../../core/config/env.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/kamaimo_image.dart';
 
 class DesaPhoto {
   const DesaPhoto(this.name, this.bytes);
@@ -231,41 +231,59 @@ class _DesaWisataFormDialogState extends State<DesaWisataFormDialog> {
   );
 
   Widget _photoPreview() {
-    if (_photoBytes != null) {
-      return Image.memory(
-        _photoBytes!,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: 160,
-      );
-    }
-    final source = widget.row?['foto']?.toString() ?? '';
-    if (source.isEmpty) {
-      return const SizedBox(
-        height: 150,
-        child: Center(child: Icon(Icons.image_outlined, size: 48)),
-      );
-    }
-    if (source.startsWith('assets/')) {
-      return Image.asset(
-        source,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: 160,
-        errorBuilder: (_, _, _) => const SizedBox(
-          height: 150,
-          child: Icon(Icons.broken_image_outlined),
-        ),
-      );
-    }
-    final url = source.startsWith('/') ? '${Env.serverBaseUrl}$source' : source;
-    return Image.network(
-      url,
-      fit: BoxFit.cover,
+    final source = widget.row?['foto']?.toString().trim() ?? '';
+    return Container(
       width: double.infinity,
-      height: 160,
-      errorBuilder: (_, _, _) =>
-          const SizedBox(height: 150, child: Icon(Icons.broken_image_outlined)),
+      height: 180,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: _photoBytes != null
+            ? Image.memory(
+                _photoBytes!,
+                fit: BoxFit.contain,
+                width: double.infinity,
+                height: 180,
+              )
+            : source.isEmpty
+            ? const Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.image_outlined,
+                      size: 44,
+                      color: AppColors.textTertiary,
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'Belum ada foto',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : KamaimoImage(
+                path: source,
+                fit: BoxFit.contain,
+                width: double.infinity,
+                height: 180,
+                errorWidget: const Center(
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    size: 40,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ),
+      ),
     );
   }
 
