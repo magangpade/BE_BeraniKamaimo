@@ -140,8 +140,6 @@ exports.balas = asyncHandler(async (req, res) => {
   const [rows] = await pool.query('SELECT * FROM ulasan WHERE id = ?', [req.params.id]);
   ApiResponse.success(res, rows[0], 'Balasan admin berhasil disimpan');
 });
-  }
-});
 
 exports.remove = asyncHandler(async (req, res) => {
   const connection = await pool.getConnection();
