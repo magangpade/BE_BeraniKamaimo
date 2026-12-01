@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'dart:ui' as ui;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
@@ -2680,7 +2681,7 @@ class KamaimoFooter extends StatelessWidget {
               ),
               SizedBox(width: 12),
               _SocialCircle(
-                icon: Icons.play_circle_rounded,
+                customIcon: _YouTubeGlyph(color: AppColors.pine700, size: 16),
                 tooltip: 'YouTube Dinas Pariwisata Sulteng',
                 url: 'https://www.youtube.com/@DinasPariwisataSulteng',
               ),
@@ -2830,5 +2831,62 @@ class _InstagramGlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _InstagramGlyphPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _YouTubeGlyph extends StatelessWidget {
+  final Color color;
+  final double size;
+
+  const _YouTubeGlyph({required this.color, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size.square(size),
+      painter: _YouTubeGlyphPainter(color),
+    );
+  }
+}
+
+class _YouTubeGlyphPainter extends CustomPainter {
+  final Color color;
+
+  const _YouTubeGlyphPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rectHeight = size.height * 0.72;
+    final top = (size.height - rectHeight) / 2;
+    final rect = Rect.fromLTWH(0, top, size.width, rectHeight);
+
+    final bg = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(rectHeight * 0.28)),
+      bg,
+    );
+
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final triLeft = cx - size.width * 0.11;
+    final triRight = cx + size.width * 0.17;
+    final triHalfH = rectHeight * 0.24;
+
+    final playPath = ui.Path()
+      ..moveTo(triLeft, cy - triHalfH)
+      ..lineTo(triRight, cy)
+      ..lineTo(triLeft, cy + triHalfH)
+      ..close();
+
+    final fg = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+    canvas.drawPath(playPath, fg);
+  }
+
+  @override
+  bool shouldRepaint(covariant _YouTubeGlyphPainter oldDelegate) =>
       oldDelegate.color != color;
 }
