@@ -444,11 +444,7 @@ class _EksplorScreenState extends State<EksplorScreen> {
       ]);
     }
 
-    final screenH = MediaQuery.sizeOf(context).height;
-    final cardHeight = (screenH * 0.72).clamp(
-      isHotel ? 480.0 : 440.0,
-      isHotel ? 620.0 : 580.0,
-    );
+    final cardHeight = isHotel ? 465.0 : 440.0;
 
     return SizedBox(
       height: cardHeight,

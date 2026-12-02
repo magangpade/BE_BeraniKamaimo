@@ -24,15 +24,15 @@ class TrustCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 44,
+            height: 44,
             decoration: const BoxDecoration(
               color: AppColors.emerald100,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: const Icon(
-              Icons.shield_rounded,
+              Icons.verified_user_rounded,
               size: 22,
               color: AppColors.emerald600,
             ),
@@ -47,7 +47,7 @@ class TrustCard extends StatelessWidget {
                       ? 'Official Tourism Office Price Guarantee'
                       : 'Jaminan Harga Resmi Dinas Pariwisata',
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w800,
                     height: 1.35,
                     color: AppColors.pine900,
